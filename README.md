@@ -1,121 +1,66 @@
-# 📚 Book Scraper — Web Scraping with Python & BeautifulSoup
+# 📚 Data Analytics Internship — CodeAlpha Projects
 
-> **Data Analytics Internship — Task 1: Web Scraping**  
-> Extracting, cleaning, and analysing book data from [books.toscrape.com](https://books.toscrape.com)
+> **Intern:** Gohit Gupta  
+> **Organisation:** CodeAlpha  
+> **Domain:** Data Analytics  
+> **Repo:** `book-scraper` — Web Scraping + Data Visualization on books.toscrape.com
+
+---
+
+## 📌 Table of Contents
+- [Project Overview](#-project-overview)
+- [Task 1 — Web Scraping](#-task-1--web-scraping)
+- [Task 3 — Data Visualization](#-task-3--data-visualization)
+- [Project Structure](#-project-structure)
+- [Quick Start](#-quick-start)
+- [Key Insights](#-key-insights)
+- [Tech Stack](#-tech-stack)
 
 ---
 
 ## 🎯 Project Overview
 
-This project demonstrates end-to-end web scraping using Python. It crawls the entire **books.toscrape.com** catalogue (~1,000 books across 50 pages), extracts structured data, exports it to CSV, and performs a concise analysis of the dataset.
+This repository covers **2 tasks** from the CodeAlpha Data Analytics Internship. Both tasks use the same dataset — ~200 books scraped from [books.toscrape.com](https://books.toscrape.com) — creating a complete end-to-end data pipeline:
 
-| Dimension | Detail |
+```
+Scrape Data  →  Export to CSV  →  Analyse  →  Visualize
+ (Task 1)                                      (Task 3)
+```
+
+---
+
+## 🕸️ Task 1 — Web Scraping
+
+**Goal:** Extract structured book data from a public website using Python.
+
+### What it does
+- Crawls all pages of **books.toscrape.com** using `requests` + `BeautifulSoup`
+- Extracts **title, price, star rating, availability, category, and URL** for every book
+- Handles errors gracefully with **retry logic** and **polite crawl delays**
+- Exports the full dataset to **CSV**
+
+### Scripts
+| File | Purpose |
 |---|---|
-| **Target site** | https://books.toscrape.com |
-| **Pages crawled** | Up to 50 (all catalogue pages) |
-| **Books collected** | ~1,000 |
-| **Fields extracted** | Title, Price, Star Rating, Availability, Category, URL |
-| **Output** | `data/books.csv` |
+| `scraper.py` | Main crawler — fetches & parses all catalogue pages |
+| `analyse.py` | Prints a clean summary of the scraped dataset |
 
----
-
-## 🗂️ Project Structure
-
-```
-book-scraper/
-│
-├── scraper.py        # Main crawler — fetches & parses all pages
-├── analyse.py        # Summarises the scraped dataset
-├── requirements.txt  # Python dependencies
-├── data/
-│   └── books.csv     # Output (generated after running scraper.py)
-└── README.md
-```
-
----
-
-## ⚙️ Tech Stack
-
-| Library | Purpose |
-|---|---|
-| `requests` | HTTP requests & session handling |
-| `BeautifulSoup4` | HTML parsing & data extraction |
-| `csv` (stdlib) | Writing structured data to CSV |
-| `logging` (stdlib) | Real-time progress & error logs |
-| `dataclasses` (stdlib) | Clean data modelling (`Book`) |
-
----
-
-## 🚀 Quick Start
-
-### 1 — Clone the repository
-
+### Usage
 ```bash
-git clone https://github.com/your-username/book-scraper.git
-cd book-scraper
-```
-
-### 2 — Create a virtual environment (recommended)
-
-```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-```
-
-### 3 — Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4 — Run the scraper
-
-```bash
-# Scrape ALL ~50 pages (≈ 1,000 books) → saved to data/books.csv
+# Scrape all ~50 pages (~1,000 books)
 python scraper.py
 
-# Quick test — scrape only the first 3 pages
+# Quick test — first 3 pages only
 python scraper.py --pages 3
 
 # Custom output path
 python scraper.py --output my_data/output.csv
-```
 
-### 5 — Analyse the data
-
-```bash
+# Analyse the data
 python analyse.py
 ```
 
-**Sample output:**
-```
-====================================================
-  BOOKS.TOSCRAPE.COM — DATA SUMMARY
-====================================================
-
-Total books scraped               1000
-Average price (£)                35.07
-Median price (£)                 34.00
-Cheapest book (£)                10.00
-Most expensive book (£)          59.77
-Average star rating               3.07
-
-── Rating Distribution ──────────────────────
-  ★★★★★   214 books  ██████████████████████████████████████████
-  ★★★★    179 books  ███████████████████████████████████
-  ★★★     200 books  ████████████████████████████████████████
-  ★★      195 books  ███████████████████████████████████████
-  ★       212 books  ██████████████████████████████████████████
-
-── Top 10 Categories by Book Count ──────────
-  Default                   1000 books
-  ...
-```
-
----
-
-## 📊 CSV Schema
-
+### CSV Schema
 | Column | Type | Example |
 |---|---|---|
 | `title` | string | `A Light in the Attic` |
@@ -125,48 +70,120 @@ Average star rating               3.07
 | `category` | string | `Poetry` |
 | `url` | string | `https://books.toscrape.com/...` |
 
----
-
-## 🧠 How It Works
-
-```
-START
-  │
-  ▼
-Fetch catalogue page (requests.get)
-  │
-  ▼
-Parse HTML (BeautifulSoup)
-  │
-  ├─ Extract all <article.product_pod> elements
-  │     ├─ Title       → <h3><a title="...">
-  │     ├─ Price       → <p.price_color>
-  │     ├─ Rating      → <p.star-rating class="Three">
-  │     ├─ Availability→ <p.availability>
-  │     └─ URL         → <h3><a href="...">
-  │
-  ├─ Find next page link → <li.next><a href="...">
-  │
-  └─ Repeat until no next page
-       │
-       ▼
-    Save to CSV (csv.writer)
-```
-
-Key design decisions:
-- **Retry logic** — each request retries up to 3× with exponential back-off
-- **Polite crawling** — 0.5 s delay between pages to avoid overwhelming the server
-- **`@dataclass`** — clean, typed data model (`Book`) instead of raw dicts
-- **CLI flags** — `--pages` and `--output` for flexible usage
+### Key Design Features
+- ✅ Retry logic with exponential back-off
+- ✅ 0.5s crawl delay between pages (ethical scraping)
+- ✅ `@dataclass` typed data model
+- ✅ CLI flags (`--pages`, `--output`)
+- ✅ Real-time logging with timestamps
 
 ---
 
-## 📌 Ethical Scraping Practices
+## 📊 Task 3 — Data Visualization
 
-- ✅ Respects `robots.txt` (books.toscrape.com is a public practice site designed for scraping)
-- ✅ Includes a descriptive `User-Agent` header
-- ✅ Uses a crawl delay between requests
-- ✅ Does **not** bypass authentication or scrape personal data
+**Goal:** Transform raw data into clear, meaningful visual insights.
+
+### What it does
+Generates **7 professional charts** from the scraped dataset using `Matplotlib` and `Seaborn`.
+
+### Charts Produced
+
+| Chart | Question Answered |
+|---|---|
+| 📊 Dashboard (2×2 grid) | Full summary at a glance |
+| 📈 Price Distribution | How are book prices spread? |
+| ⭐ Rating Distribution | Which star ratings are most common? |
+| 📚 Top Categories | Which genres have the most books? |
+| 💷 Avg Price by Category | Which genres are most expensive? |
+| 📦 Price vs Rating (Boxplot) | Do higher-rated books cost more? |
+| 💰 Top 10 Expensive Books | What are the priciest books? |
+
+### Script
+| File | Purpose |
+|---|---|
+| `visualize.py` | Generates all 7 charts and saves to `charts/` |
+
+### Usage
+```bash
+# Make sure books.csv exists first (run scraper.py)
+python visualize.py
+# Charts saved to charts/ folder
+```
+
+### Dashboard Preview
+> All 7 visualizations are saved in the `charts/` folder.  
+> The dashboard (`charts/00_dashboard.png`) shows the full summary in one view.
+
+---
+
+## 🗂️ Project Structure
+
+```
+book-scraper/
+│
+├── scraper.py                  # Task 1 — Web crawler
+├── analyse.py                  # Task 1 — Data summary
+├── visualize.py                # Task 3 — Chart generator
+├── requirements.txt            # All dependencies
+├── README.md                   # This file
+│
+├── data/
+│   └── books.csv               # Scraped dataset (generated)
+│
+└── charts/                     # Task 3 output (generated)
+    ├── 00_dashboard.png
+    ├── 01_price_distribution.png
+    ├── 02_rating_distribution.png
+    ├── 03_top_categories.png
+    ├── 04_avg_price_by_category.png
+    ├── 05_price_vs_rating_boxplot.png
+    └── 06_top10_expensive_books.png
+```
+
+---
+
+## 🚀 Quick Start
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/gohitgupta30-prog/book-scraper.git
+cd book-scraper
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Scrape the data
+python scraper.py
+
+# 4. Analyse it
+python analyse.py
+
+# 5. Visualize it
+python visualize.py
+```
+
+---
+
+## 🔑 Key Insights
+
+- 📦 **~200 books** analysed across **25 categories**
+- 💷 **Average price:** £35.00 | **Median:** £34.70
+- ⭐ Ratings are evenly distributed — no strong bias toward any star count
+- 📚 **Mystery** and **Sequential Art** are the largest categories
+- 💡 **No strong correlation** between price and star rating — expensive ≠ better rated
+
+---
+
+## ⚙️ Tech Stack
+
+| Library | Use |
+|---|---|
+| `requests` | HTTP requests & retries |
+| `beautifulsoup4` | HTML parsing |
+| `pandas` | Data loading & grouping |
+| `matplotlib` | Chart rendering & layout |
+| `seaborn` | Statistical chart styling |
+| `csv` / `logging` | Export & real-time logs |
 
 ---
 
@@ -176,4 +193,5 @@ MIT — free to use, adapt, and share with attribution.
 
 ---
 
-*Built as part of the Data Analytics Internship — Task 1: Web Scraping*
+*Built as part of the CodeAlpha Data Analytics Internship*  
+*Tasks completed: Task 1 (Web Scraping) · Task 3 (Data Visualization)*
