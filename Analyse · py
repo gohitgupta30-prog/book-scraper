@@ -1,0 +1,48 @@
+import csv
+import statistics
+from collections import Counter, defaultdict
+
+def load_books(filepath: str = "data/books.csv") -> list[dict]:
+    with open(filepath, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+def analyse(books: list[dict]) -> None:
+    prices  = [float(b["price"]) for b in books]
+    ratings = [int(b["rating"])  for b in books]
+
+    print("=" * 52)
+    print("  BOOKS.TOSCRAPE.COM — DATA SUMMARY")
+    print("=" * 52)
+    print(f"\n{'Total books scraped':<30} {len(books):>8}")
+    print(f"{'Average price (£)':<30} {statistics.mean(prices):>8.2f}")
+    print(f"{'Median price (£)':<30} {statistics.median(prices):>8.2f}")
+    print(f"{'Cheapest book (£)':<30} {min(prices):>8.2f}")
+    print(f"{'Most expensive book (£)':<30} {max(prices):>8.2f}")
+    print(f"{'Average star rating':<30} {statistics.mean(ratings):>8.2f}")
+    print("\n── Rating Distribution ──────────────────────")
+    for star, count in sorted(Counter(ratings).items(), reverse=True):
+        bar = "█" * (count // 5)
+        print(f"  {'★' * star:<6}  {count:>4} books  {bar}")
+
+    cat_counter: Counter = Counter(b["category"] for b in books)
+    print("\n── Top 10 Categories by Book Count ──────────")
+    for cat, n in cat_counter.most_common(10):
+        print(f"  {cat:<25} {n:>4} books")
+
+    print("\n── Top 5 Most Expensive Books ───────────────")
+    for b in sorted(books, key=lambda x: float(x["price"]), reverse=True)[:5]:
+        print(f"  £{float(b['price']):>6.2f}  {b['title'][:45]}")
+
+    gems = [
+        b for b in books
+        if float(b["price"]) < 15 and int(b["rating"]) == 5
+    ]
+    print(f"\n── 5-Star Books Under £15 ({len(gems)} found) ─────────")
+    for b in gems[:8]:
+        print(f"  £{float(b['price']):>5.2f}  {b['title'][:45]}")
+
+    print("\n" + "=" * 52)
+
+if __name__ == "__main__":
+    books = load_books()
+    analyse(books)
